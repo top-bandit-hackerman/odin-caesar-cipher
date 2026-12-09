@@ -15,8 +15,8 @@ def caesar_cipher(plaintext, shift_factor)
   ciphertext.join('')
 end
 
-def shift_char_code(char_code, shift_factor, overflow)
-  case overflow
+def shift_char_code(char_code, shift_factor, overflow_mode)
+  case overflow_mode
   when 'positive'
     overflow = (122 - (char_code + shift_factor)).abs
     96 + overflow
@@ -29,17 +29,17 @@ def shift_char_code(char_code, shift_factor, overflow)
 end
 
 def shift_char(char, shift_factor)
-  char = char.downcase
+  char_code = char.downcase.ord
 
-  char_code = char.ord
+  overflow_mode = if (char_code + shift_factor) > 122
+                    'positive'
+                  elsif (char_code + shift_factor) < 97
+                    'negative'
+                  else
+                    'no_overflow'
+                  end
 
-  shifted_char_code = if (char_code + shift_factor) > 122
-                        shift_char_code(char_code, shift_factor, 'positive')
-                      elsif (char_code + shift_factor) < 97
-                        shift_char_code(char_code, shift_factor, 'negative')
-                      else
-                        shift_char_code(char_code, shift_factor, 'no_overflow')
-                      end
+  shifted_char_code = shift_char_code(char_code, shift_factor, overflow_mode)
 
   shifted_char_code.chr
 end
@@ -51,3 +51,5 @@ end
 def lowercase?(char)
   (char == char.downcase)
 end
+
+puts caesar_cipher(caesar_cipher('secret', 7), -7)
